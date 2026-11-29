@@ -23,7 +23,7 @@ npm run build
 SITE_URL=https://whsihad.github.io/rhine-lab/ BUILD_DIR=public-pages npm run build
 ```
 
-`SITE_URL` 控制 `<base>`、canonical、社交封面和 manifest；`BUILD_DIR` 控制输出目录；`STATIC_DIR` 可复用已有静态资源目录。所有展品、CMS 和游戏资源都使用相对路径，因此同一份源码可部署到根目录或 `/rhine-lab/` 子目录。
+`SITE_URL` 控制 `<base>`、canonical、社交封面和 manifest；`BUILD_DIR` 控制输出目录；`STATIC_DIR` 可复用已有静态资源目录。所有展品、CMS 和游戏资源都使用相对路径，因此同一份源码可部署到根目录或 `/rhine-lab/` 子目录。启动层提供真实百分比加载条、0% 等待动画和解码提示；自生成几何 JSON 保留 6 位小数，体积约减半。
 
 独立发布仓库把构建产物放在仓库根目录、源码放在 `source/`。在 `source/` 中重新构建可运行：
 
