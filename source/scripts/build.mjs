@@ -263,7 +263,7 @@ for (const [filename, xy, depth, z] of [['monogram-home.json', .7191892068, .051
   const scale = xy / Math.max(size.x, size.y);
   geometry.scale(scale, scale, depth / size.z); geometry.translate(0, 0, z);
   geometry.computeVertexNormals();
-  const data = Object.fromEntries(['position', 'normal', 'uv'].map(key => [key, Array.from(geometry.getAttribute(key).array)]));
+  const data = Object.fromEntries(['position', 'normal', 'uv'].map(key => [key, Array.from(geometry.getAttribute(key).array, value => Math.round(value * 1e6) / 1e6)]));
   await write(`assets/geometry/daily/${filename}`, JSON.stringify(data));
   // 清理早期生成到错误资源前缀的同名产物，原始资源与输入不受影响。
   await fs.rm(path.join(publicDir, 'assets/daily', filename), { force: true });
