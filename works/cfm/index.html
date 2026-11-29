@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <link rel="icon" href="data:,">
+  <title>交火地带 · 新年广场近战训练</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="cfm-app">
+  <canvas id="game" aria-label="第一人称训练场"></canvas>
+  <div id="vignette"></div><div id="damage-flash"></div>
+  <header class="topbar"><div class="brand"><i></i> 交火地带 <span> / CROSSFIRE ZONE</span></div><div class="build">LOCAL TRAINING <span>BUILD 0.1</span></div></header>
+  <main id="menu" class="overlay">
+    <section class="briefing">
+      <div class="eyebrow"><span class="live-dot"></span> 单人作战 · 本地运行</div>
+      <h1>近身交锋。<br>掌控<span>战场。</span></h1>
+      <p class="intro">新年广场 · 尼泊尔刀与军用铁铲的近战训练。<br>简化灰盒重建，非原版地图资源；货运站保留步枪训练。</p>
+      <div class="map-select" role="group" aria-label="选择地图">
+        <button type="button" class="map-card selected" data-map="newyear" aria-pressed="true"><strong>新年广场</strong><span id="newyear-mode-label">三波刀战</span></button>
+        <button type="button" class="map-card" data-map="cargo" aria-pressed="false"><strong>货运站</strong><span id="cargo-mode-label">单轮枪战</span></button>
+      </div>
+      <div class="setup-row">
+        <div class="setup-group"><small>挑战模式</small><div class="segmented" role="group" aria-label="选择挑战模式"><button type="button" class="selected" data-game-mode="classic" aria-pressed="true">经典</button><button type="button" data-game-mode="endless" aria-pressed="false">无尽</button></div></div>
+        <div class="setup-group"><small>难度</small><div class="segmented" role="group" aria-label="选择难度"><button type="button" data-difficulty="recruit" aria-pressed="false">新兵</button><button type="button" class="selected" data-difficulty="veteran" aria-pressed="true">老兵</button><button type="button" data-difficulty="elite" aria-pressed="false">专家</button></div></div>
+      </div>
+      <div class="mission"><div><small>作战区域</small><strong id="map-name">新年广场</strong></div><div><small>挑战目标</small><strong id="mission-target">3 波 / 18 人</strong></div><div><small>任务时限</small><strong id="mission-rule">03:00 + 清波补时</strong></div><div><small>最佳纪录</small><strong id="menu-best">0</strong></div></div>
+      <div class="loadout-label">选择本局唯一武器 <span>进入后不可换武器</span></div>
+      <div class="loadout">
+        <button class="weapon-card" data-weapon="ak" aria-pressed="false" hidden><small>01 / ASSAULT RIFLE</small><strong>AK-47</strong><span>高伤害 · 强后坐力</span><b>38 <em>伤害</em> / 600 <em>RPM</em></b></button>
+        <button class="weapon-card" data-weapon="m4" aria-pressed="false" hidden><small>02 / ASSAULT RIFLE</small><strong>M4A1</strong><span>高射速 · 稳定控制</span><b>30 <em>伤害</em> / 750 <em>RPM</em></b></button>
+        <button class="weapon-card selected" data-weapon="kukri" aria-pressed="true"><small>03 / MELEE</small><strong>尼泊尔刀</strong><span>贴身交锋 · 把握距离</span><b>左键 <em>轻击</em> / 右键 <em>重击</em></b></button>
+        <button class="weapon-card" data-weapon="shovel" aria-pressed="false"><small>04 / MELEE</small><strong>军用铁铲</strong><span>进退周旋 · 抓住时机</span><b>左键 <em>轻击</em> / 右键 <em>重击</em></b></button>
+      </div>
+      <button id="start" class="primary" disabled>进入训练场 <span>↗</span></button>
+      <p id="status" role="status">正在准备训练场…</p>
+    </section>
+    <aside class="field-info"><span>TACTICAL BRIEF / COMBAT</span><h2>判断距离。<br>保持移动。<br>抓住破绽。</h2><p id="mode-rules">每波 6 人，共 3 波；后续敌人更快、更凶。清波后休整 3 秒，回血 25、补时 30 秒，再从安全点出发。</p><div class="coordinate">NEW YEAR SQUARE / GRAYBOX<br>简化灰盒重建 · 非原版地图资源</div></aside>
+    <footer class="controls"><span><kbd>W A S D</kbd> 移动</span><span><kbd>左键</kbd> 轻击 / 枪战射击</span><span><kbd>右键</kbd> 重击 / 枪战瞄准</span><span><kbd>R</kbd> 枪战换弹</span><span><kbd>Q</kbd> 战术闪避</span><span>本局单武器 · 菜单更换</span><span><kbd>SHIFT</kbd> 冲刺</span><span><kbd>SPACE</kbd> 跳跃</span><span><kbd>ESC</kbd> 暂停</span></footer>
+  </main>
+  <div id="hud" hidden>
+    <div class="objective"><small id="wave-status">第 1 / 3 波 · 本波 0 / 6</small><strong><span id="kills">0</span><b id="kill-goal"> / 18</b></strong><div id="timer">03:00</div><div class="score-line"><span>得分</span><strong id="score">0</strong><small id="best-score">BEST 0</small></div></div>
+    <div id="wave-countdown" role="status" hidden></div>
+    <div id="boost-status" class="combat-status" hidden></div>
+    <div id="pickup-feedback" role="status" aria-live="polite"></div>
+    <div id="feed" aria-live="polite"></div>
+    <div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div><div id="hitmarker">×</div>
+    <div id="kill-banner" data-rank="kill">
+      <div id="kill-badge" role="img" aria-label="原创红金双翼交叉刀刃击杀徽章">
+        <svg viewBox="0 0 280 144" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <g class="badge-rays" fill="none" stroke="currentColor" stroke-width="2"><path d="M140 3v14M99 9l8 14M181 9l-8 14M44 106l22-8M236 106l-22-8"/></g>
+          <g class="badge-wings" stroke="var(--badge-gold)" stroke-width="2" stroke-linejoin="round">
+            <path d="M119 57L13 23l19 29 58 20-67-15 23 24 48 8-52-3 27 22 48-7 15-25Z"/>
+            <path d="M161 57l106-34-19 29-58 20 67-15-23 24-48 8 52-3-27 22-48-7-15-25Z"/>
+          </g>
+          <g fill="none" stroke="var(--badge-gold)" stroke-width="2" opacity=".7"><path d="M31 38l70 28M48 71l54 11M249 38l-70 28M232 71l-54 11"/></g>
+          <g class="badge-blades" fill="#f3e4c7" stroke="#674324" stroke-width="2" stroke-linejoin="round">
+            <path d="M79 18l22 10 80 79-9 10-80-80Z"/><path d="M201 18l-22 10-80 79 9 10 80-80Z"/>
+            <path fill="var(--badge-gold)" d="M162 110l16-16 6 6-16 16Zm-66-10 6-6 16 16-6 6Z"/>
+            <path fill="#792d29" d="M172 117l9-10 14 15-9 8Zm-73-10 9 10-14 13-9-8Z"/>
+          </g>
+          <path class="badge-core" d="M140 25l40 43-40 53-40-53Z" stroke="var(--badge-gold)" stroke-width="3"/>
+          <path d="M140 34l30 34-30 42-30-42Z" fill="none" stroke="var(--badge-gold)" opacity=".55"/>
+          <g fill="#fff0ce" stroke="#48251f" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M140 47c-15 0-23 9-21 22l5 9v10h32V78l5-9c2-13-6-22-21-22Z"/>
+            <path d="M128 88v7h24v-7"/>
+          </g>
+          <g fill="#351e1b"><path d="M125 63l12 3-3 9-8-3Zm30 0-12 3 3 9 8-3Zm-15 11-4 8h8Z"/><path d="M132 86h3v9h-3Zm7 0h3v9h-3Zm7 0h3v9h-3Z"/></g>
+          <g class="badge-streak" fill="var(--badge-gold)"><path d="M78 115l11 5-11 5-11-5Zm124 0 11 5-11 5-11-5Z"/><path class="badge-crown" d="M119 24l-4-16 16 8 9-13 9 13 16-8-4 16Z"/></g>
+        </svg>
+        <span id="kill-count">1</span>
+      </div>
+      <small id="kill-type">CONFIRMED</small><strong id="kill-title">ENEMY DOWN</strong><span id="kill-subtitle">目标已清除</span>
+    </div>
+    <div id="melee-feedback" role="status" aria-live="polite" style="opacity:0"></div>
+    <div id="reload-label"></div>
+    <div id="dodge-status" class="combat-status">Q 闪避 · 就绪</div>
+    <div class="bottom-hud"><div class="health"><small>生命值</small><div><span class="plus">+</span> <strong id="health">100</strong></div><div class="health-track"><i id="health-bar"></i></div></div><div class="hint">左键轻击 / 右键重击 <span>·</span> Q 闪避 <span>·</span> ESC 暂停</div><div class="ammo"><small id="weapon-name">尼泊尔刀</small><div><strong id="ammo">—</strong><span> / <b id="reserve">—</b></span></div><p id="fire-mode">近战 / 轻击 · 重击</p></div></div>
+    <div id="session-tip">三波刀战 · 左键轻击 / 右键重击 · 本局武器锁定</div>
+  </div>
+  <section id="pause" class="modal" hidden><div class="panel"><small>MISSION PAUSED</small><h2>暂时休整</h2><p>战场已暂停。准备好后继续。</p><button id="resume" class="primary">继续作战 <span>→</span></button><button id="restart" class="secondary">重新部署</button><button id="pause-menu" class="secondary">返回装备选择</button><div class="settings"><label>鼠标灵敏度 <input id="sensitivity" type="range" min="0.5" max="2" step="0.1" value="1"></label><label>音量 <input id="volume" type="range" min="0" max="1" step="0.05" value="0.65"></label></div><button class="audio-open secondary">击杀播报音频</button></div></section>
+  <section id="result" class="modal" hidden><div class="panel"><small id="result-tag">MISSION COMPLETE</small><h2 id="result-title">区域已肃清</h2><p id="result-description"></p><div class="results"><div><strong id="result-score">0</strong><small>得分</small></div><div><strong id="result-kills">6</strong><small>击杀</small></div><div><strong id="result-headshots">0</strong><small>爆头击杀</small></div><div><strong id="result-accuracy">0%</strong><small>命中率</small></div></div><button id="play-again" class="primary">再次部署 <span>↗</span></button><button id="back-menu" class="secondary">返回装备选择</button></div></section>
+  <button id="pve-entry" class="pve-entry top-entry" type="button" aria-controls="pve-app">PVE 挑战模式 <span>↗</span></button>
+  <button id="audio-settings" class="audio-open audio-button">音频设置 <span id="audio-count">0 / 4</span></button>
+  <dialog id="audio-dialog"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><small>ANNOUNCER / LOCAL FILES</small><h2>击杀播报</h2><p>已内置 CF 原版击杀播报（爆头 / 双杀 / 三杀 / 四杀），刷新后自动生效。也可换成你已有的 MP3 / WAV / OGG 文件，仅在本机播放，不上传。</p><div id="audio-inputs"></div><p id="audio-message" role="status">枪声与命中提示为程序生成音效，并非 CF 原版。</p></dialog>
+  <div id="fatal" hidden role="alert"></div>
+  </div>
+
+  <div id="pve-app" hidden></div>
+  <template id="pve-template">
+    <link rel="stylesheet" href="./pve.css">
+    <canvas id="game" aria-label="第一人称 PVE 挑战模式"></canvas>
+    <div id="vignette"></div>
+    <div id="damage-flash"></div>
+
+    <header class="topbar">
+      <div class="brand"><i></i> 隔离区 <span>/ CONTAINMENT</span></div>
+      <button id="pve-back" class="pve-back" type="button">← 返回交火地带</button>
+      <div class="build">LOCAL PVE <span>BUILD 0.1</span></div>
+    </header>
+
+    <main id="menu" class="overlay">
+      <section class="briefing">
+        <div class="eyebrow"><span class="live-dot"></span> 单人作战 · 十波挑战</div>
+        <h1>守住最后<br>一道<span>防线。</span></h1>
+        <p class="intro">废弃货运站已被敌对单位占领。<br>清除十波敌人，击败两任区域首领，带着积分离开。</p>
+        <div class="mission">
+          <div><small>作战区域</small><strong>07 / 隔离区</strong></div>
+          <div><small>挑战波次</small><strong>10 <em>WAVES</em></strong></div>
+          <div><small>首领单位</small><strong>02 <em>BOSSES</em></strong></div>
+        </div>
+        <div class="loadout-label">选择起始武器 <span>游戏内可随时切换</span></div>
+        <div class="loadout">
+          <button class="weapon-card selected" data-weapon="ak" aria-pressed="true">
+            <small>01 / ASSAULT RIFLE</small><strong>AK-47</strong><span>高伤害 · 强后坐力</span><b>34 <em>伤害</em> / 570 <em>RPM</em></b>
+          </button>
+          <button class="weapon-card" data-weapon="m4" aria-pressed="false">
+            <small>02 / ASSAULT RIFLE</small><strong>M4A1</strong><span>高射速 · 稳定控制</span><b>26 <em>伤害</em> / 800 <em>RPM</em></b>
+          </button>
+        </div>
+        <button id="start" class="primary" disabled>进入隔离区 <span>↗</span></button>
+        <p id="status" role="status">正在建立战区…</p>
+      </section>
+      <aside class="field-info">
+        <span>TACTICAL BRIEF / PVE</span>
+        <h2>保持移动。<br>优先爆头。<br>及时升级。</h2>
+        <p>敌人会掉落医疗包与弹药。<br>每波结束可消耗积分强化装备。</p>
+        <div class="coordinate">SECTOR 07<br>THREAT LEVEL / ESCALATING</div>
+      </aside>
+      <footer class="controls">
+        <span><kbd>W A S D</kbd> 移动</span><span><kbd>鼠标</kbd> 瞄准 / 左键射击</span><span><kbd>右键</kbd> 精确瞄准</span><span><kbd>R</kbd> 换弹</span><span><kbd>1 / 2</kbd> 切枪</span><span><kbd>SHIFT</kbd> 冲刺</span><span><kbd>SPACE</kbd> 跳跃</span><span><kbd>ESC</kbd> 暂停</span>
+      </footer>
+    </main>
+
+    <div id="hud" hidden>
+      <div class="objective">
+        <small>挑战模式 / 区域防卫</small>
+        <strong>WAVE <span id="wave">01</span><b> / 10</b></strong>
+        <div id="enemies-left">剩余敌人 05</div>
+      </div>
+      <div class="scoreboard"><small>作战积分</small><strong id="score">000000</strong><span><i></i> <b id="credits">0</b> CR</span></div>
+      <div id="boss-bar" hidden><small><span id="boss-name">区域首领</span><b id="boss-hp-text">100%</b></small><div><i id="boss-hp-bar"></i></div></div>
+      <div id="feed" aria-live="polite"></div>
+      <div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div id="hitmarker">×</div>
+      <div id="kill-banner"><small id="kill-type">CONFIRMED</small><strong id="kill-title">ENEMY DOWN</strong><span id="kill-subtitle">目标已清除</span></div>
+      <div id="reload-label"></div>
+      <div id="wave-banner"><small id="wave-kicker">INCOMING</small><strong id="wave-title">第 1 波</strong><span id="wave-subtitle">敌情升级</span></div>
+      <div id="pickup-notice"></div>
+      <div class="bottom-hud">
+        <div class="health"><small>生命值</small><div><span class="plus">+</span> <strong id="health">100</strong><em id="max-health"> / 100</em></div><div class="health-track"><i id="health-bar"></i></div><p id="upgrade-summary">标准装备</p></div>
+        <div class="hint">1 / 2 切枪 <span>·</span> R 换弹 <span>·</span> ESC 暂停</div>
+        <div class="ammo"><small id="weapon-name">AK-47</small><div><strong id="ammo">30</strong><span> / <b id="reserve">210</b></span></div><p id="fire-mode">全自动 / 7.62</p></div>
+      </div>
+    </div>
+
+    <section id="pause" class="modal" hidden>
+      <div class="panel">
+        <small>MISSION PAUSED</small><h2>暂时休整</h2><p>战场已暂停。准备好后继续。</p>
+        <button id="resume" class="primary">继续作战 <span>→</span></button>
+        <button id="restart" class="secondary">重新部署</button>
+        <button id="back-menu" class="secondary">返回装备选择</button>
+        <div class="settings"><label>鼠标灵敏度 <input id="sensitivity" type="range" min="0.5" max="2" step="0.1" value="1"></label><label>音量 <input id="volume" type="range" min="0" max="1" step="0.05" value="0.55"></label></div>
+      </div>
+    </section>
+
+    <section id="upgrade" class="modal upgrade-modal" hidden>
+      <div class="upgrade-panel">
+        <div class="upgrade-head"><div><small>WAVE CLEARED</small><h2 id="upgrade-title">第 1 波已肃清</h2><p>补给已送达。花费积分强化装备，然后继续下一波。</p></div><div class="credit"><small>可用积分</small><strong id="upgrade-credits">0</strong><span>CR</span></div></div>
+        <div class="upgrade-grid">
+          <button class="upgrade-card" data-upgrade="damage"><small>火力强化 / DAMAGE</small><strong>伤害 +15%</strong><span id="upgrade-damage-desc">当前等级 0</span><b><em id="upgrade-damage-cost">300</em> CR</b></button>
+          <button class="upgrade-card" data-upgrade="rate"><small>枪机优化 / FIRE RATE</small><strong>射速 +12%</strong><span id="upgrade-rate-desc">当前等级 0</span><b><em id="upgrade-rate-cost">260</em> CR</b></button>
+          <button class="upgrade-card" data-upgrade="magazine"><small>扩容弹匣 / MAGAZINE</small><strong>弹匣 +6</strong><span id="upgrade-magazine-desc">当前等级 0</span><b><em id="upgrade-magazine-cost">220</em> CR</b></button>
+          <button class="upgrade-card" data-upgrade="vitality"><small>生存强化 / VITALITY</small><strong>生命上限 +25</strong><span id="upgrade-vitality-desc">当前等级 0</span><b><em id="upgrade-vitality-cost">280</em> CR</b></button>
+          <button class="upgrade-card" data-upgrade="speed"><small>战术移动 / SPEED</small><strong>移速 +8%</strong><span id="upgrade-speed-desc">当前等级 0</span><b><em id="upgrade-speed-cost">200</em> CR</b></button>
+        </div>
+        <button id="next-wave" class="primary">开始第 2 波 <span>→</span></button>
+      </div>
+    </section>
+
+    <section id="result" class="modal" hidden>
+      <div class="panel result-panel">
+        <small id="result-tag">MISSION COMPLETE</small><h2 id="result-title">隔离区已肃清</h2><p id="result-description"></p>
+        <div class="rank"><small>行动评级</small><strong id="result-rank">S</strong></div>
+        <div class="results"><div><strong id="result-score">0</strong><small>积分</small></div><div><strong id="result-kills">0</strong><small>击杀</small></div><div><strong id="result-headshots">0</strong><small>爆头</small></div><div><strong id="result-accuracy">0%</strong><small>命中率</small></div></div>
+        <button id="play-again" class="primary">再次部署 <span>↗</span></button><button id="back-menu-result" class="secondary">返回装备选择</button>
+      </div>
+    </section>
+
+    <div id="fatal" hidden role="alert"></div>
+  </template>
+
+  <script src="./game.bundle.js" onerror="document.getElementById('status').textContent='游戏脚本加载失败，请确认 game.bundle.js 与本页面在同一文件夹。'"></script>
+  <script src="./audio/announcer-autoload.js"></script>
+  <script>
+    (() => {
+      const cfmApp = document.getElementById('cfm-app');
+      const pveApp = document.getElementById('pve-app');
+      const pveEntry = document.getElementById('pve-entry');
+      const requestedMode = new URLSearchParams(location.search).get('mode');
+      const shadow = pveApp.attachShadow({ mode: 'open' });
+      shadow.appendChild(document.getElementById('pve-template').content.cloneNode(true));
+      let loading = null;
+
+      function syncMode(pve) {
+        document.title = pve ? '隔离区 · PVE 挑战模式' : '交火地带 · 新年广场近战训练';
+        try {
+          const url = new URL(location.href);
+          if (pve) url.searchParams.set('mode', 'pve');
+          else url.searchParams.delete('mode');
+          history.replaceState(null, '', url);
+        } catch {}
+      }
+
+      async function openPve() {
+        syncMode(true);
+        pveEntry.disabled = true;
+        cfmApp.hidden = true;
+        pveApp.hidden = false;
+        window.CfmGame?.setActive(false);
+        try {
+          if (!window.CfmPve) {
+            loading ||= new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = './pve.bundle.js';
+              script.onload = resolve;
+              script.onerror = () => reject(new Error('PVE 脚本加载失败'));
+              document.body.appendChild(script);
+            });
+            await loading;
+          }
+          if (!pveApp.hidden) window.CfmPve.setActive(true);
+        } catch (error) {
+          shadow.getElementById('status').textContent = `${error.message}，请确认 pve.bundle.js 与本页面在同一文件夹。`;
+        } finally {
+          pveEntry.disabled = false;
+        }
+      }
+
+      function openCfm() {
+        syncMode(false);
+        window.CfmPve?.setActive(false);
+        pveApp.hidden = true;
+        cfmApp.hidden = false;
+        window.CfmGame?.setActive(true);
+      }
+
+      pveEntry.addEventListener('click', openPve);
+      shadow.getElementById('pve-back').addEventListener('click', openCfm);
+      if (requestedMode === 'pve') openPve();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="assets/boot/boot.css">
+<script>
+if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded', () => {
+  const hint = document.createElement('div');
+  hint.id = 'rhine-file-hint';
+  hint.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:14px;padding:32px;background:#05070a;color:#f4f4f4;font:16px/1.7 system-ui,sans-serif;text-align:center';
+  hint.innerHTML = '<strong style="font-size:24px">这一页需要本地预览服务</strong><span>请不要直接双击 index.html。双击文件夹里的「双击打开-莱茵新版.cmd」，然后访问 http://127.0.0.1:8801/ 。</span>';
+  document.body.append(hint);
+});
+</script>
+<script>
+window.rhineBoot = { percent: 0, loaded: false, progress(value) { this.percent = value; },
+  handoff() { this.loaded = true; return new Promise(resolve => { this.release = resolve; }); },
+  reveal() { document.getElementById('rhine-boot')?.classList.add('leaving'); setTimeout(() => document.getElementById('rhine-boot')?.remove(), 1550); }
+};
+</script>
+<script type="module" src="assets/boot/entry.js"></script>
