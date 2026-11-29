@@ -10,7 +10,7 @@ overlay.innerHTML = `<div id="rhine-stage" data-mode="boot">
 <div class="scan"><svg viewBox="0 0 1920 1080"><g fill="none" stroke="#080a08" stroke-width="2" stroke-linecap="round"><path/><path stroke="#fff"/><path/><path/><path/><path/><circle class="orbit-dot" r="8" fill="#ed821b" stroke="none"/><circle class="orbit-dot" r="8" fill="#ed821b" stroke="none"/><circle class="scan-core" cx="960" cy="540" r="5" fill="#080a08" stroke="none"/></g></svg><span></span></div>
 <div class="welcome"><div class="welcome-panel"></div><div class="welcome-heading"></div><div class="welcome-company"><strong>RHINE LAB.LLC.</strong><strong class="welcome-highlight" aria-hidden="true">RHINE LAB.LLC.</strong></div><div class="welcome-database"></div><div class="welcome-logo">${logo}</div></div></section>
 <div class="powered">POWERED BY <b>RHINE LAB</b><i></i></div></div>
-<div class="load-status"><div class="load-copy"><span role="status">正在加载场景 / 00%</span><div id="load-track" class="load-track" role="progressbar" aria-label="场景加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><button disabled>准备场景</button></div>`;
+<div class="load-status"><div class="load-copy"><span role="status">正在下载场景资源 / 请稍候</span><div id="load-track" class="load-track" role="progressbar" aria-label="场景加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div><button disabled>准备场景</button></div>`;
 document.body.append(overlay);
 const stage = overlay.querySelector('#rhine-stage');
 const sequence = new BootSequence(stage);
