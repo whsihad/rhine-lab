@@ -324,8 +324,13 @@
 #rhine-stage .boot-background { background:#ededeb; }
 #rhine-stage .boot-background svg { opacity:.08; }
 #rhine-stage .brand { z-index:5; }
-#rhine-boot .load-status { position:absolute; left:32px; bottom:30px; right:32px; display:flex; align-items:center; justify-content:space-between; gap:20px; color:#a9b8b6; font:11px nbarchitekt,monospace; letter-spacing:.14em; }
-#rhine-boot button { border:1px solid #53605e; background:none; color:#e1e8e3; padding:12px 16px; font:inherit; cursor:pointer; letter-spacing:.1em; }
+#rhine-boot .load-status { position:absolute; left:24px; bottom:max(22px,env(safe-area-inset-bottom)); right:24px; display:flex; align-items:center; justify-content:space-between; gap:18px; color:#a9b8b6; font:12px/1.4 nbarchitekt,MiSans,monospace; letter-spacing:.08em; }
+#rhine-boot .load-copy { flex:1; min-width:0; }
+#rhine-boot .load-track { height:3px; margin-top:10px; background:#2b3533; overflow:hidden; }
+#rhine-boot .load-track i { display:block; width:0; height:100%; background:#ddbd88; transition:width .25s ease; }
+#rhine-boot .load-track.waiting i { width:32% !important; animation:load-waiting 1.4s ease-in-out infinite; }
+@keyframes load-waiting { 0% { transform:translateX(-105%); } 100% { transform:translateX(320%); } }
+#rhine-boot button { border:1px solid #53605e; background:none; color:#e1e8e3; padding:12px 16px; font:inherit; cursor:pointer; letter-spacing:.06em; white-space:nowrap; }
 #rhine-boot button:disabled { opacity:.35; cursor:wait; }
 #rhine-boot button:focus-visible { outline:2px solid #ddbd88; outline-offset:4px; }
 #rhine-stage.portrait .welcome { left:210px; top:calc(50% - 135px); }
